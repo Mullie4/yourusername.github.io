@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Anastacia Ndanu Muli // CyberSec & IT</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e0a;
+    --bg2: #0d120d;
+    --panel: #111811;
+    --green: #00ff41;
+    --green-dim: #00c032;
+    --green-faint: #003310;
+    --amber: #ffb300;
+    --red: #ff3c3c;
+    --text: #c8f5c8;
+    --muted: #4a7a4a;
+    --border: #1a3a1a;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Orbitron', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 40px;
+    background: rgba(10,14,10,0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--green);
+    letter-spacing: 0.05em;
+  }
+  .nav-logo span { color: var(--muted); }
+  nav ul { list-style: none; display: flex; gap: 32px; }
+  nav ul a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--green); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+  }
+  .hero-glow {
+    position: absolute;
+    top: 30%; left: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,255,65,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; max-width: 860px; }
+
+  .prompt-line {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+  .prompt-line .path { color: var(--green-dim); }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  h1 .accent { color: var(--green); }
+
+  .tagline {
+    font-family: var(--body);
+    font-size: clamp(14px, 2vw, 18px);
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .tagline .sep { margin: 0 10px; color: var(--border); }
+
+  .hero-desc {
+    max-width: 540px;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 40px;
+    opacity: 0.85;
+  }
+
+  .cta-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--green);
+    color: var(--green);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    position: relative;
+  }
+  .btn::before {
+    content: '> ';
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { background: var(--green-faint); }
+  .btn:hover::before { opacity: 1; }
+  .btn.filled { background: var(--green); color: var(--bg); }
+  .btn.filled:hover { background: var(--green-dim); }
+  .btn.filled::before { color: var(--bg); }
+
+  /* blinking cursor — the signature element */
+  .cursor {
+    display: inline-block;
+    width: 10px; height: 1.1em;
+    background: var(--green);
+    vertical-align: text-bottom;
+    animation: blink 1.1s step-end infinite;
+    margin-left: 4px;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* status strip */
+  .status-strip {
+    margin-top: 56px;
+    display: flex; gap: 32px; flex-wrap: wrap;
+  }
+  .status-item { display: flex; align-items: center; gap: 8px; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .status-label { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; }
+
+  /* ── SECTIONS ── */
+  section { padding: 90px 40px; max-width: 1100px; margin: 0 auto; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 52px;
+  }
+  .section-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  h2 .acc { color: var(--green); }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+  .about-text p { font-family: var(--body); color: var(--text); opacity: 0.85; margin-bottom: 18px; line-height: 1.9; font-size: 15px; }
+
+  .terminal-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 0;
+    position: relative;
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: #0f150f;
+  }
+  .tb-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .tb-dot.r { background: #ff5f57; }
+  .tb-dot.y { background: #febc2e; }
+  .tb-dot.g { background: #28c840; }
+  .tb-title { margin-left: 8px; font-size: 11px; color: var(--muted); letter-spacing: 0.1em; }
+  .terminal-body { padding: 20px; font-size: 13px; }
+  .t-line { margin-bottom: 6px; }
+  .t-cmd { color: var(--green); }
+  .t-out { color: var(--text); opacity: 0.75; padding-left: 16px; }
+  .t-key { color: var(--amber); }
+  .t-val { color: var(--text); }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .skill-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .skill-card:hover {
+    border-color: var(--green-dim);
+    transform: translateY(-2px);
+  }
+  .skill-icon { font-size: 22px; margin-bottom: 14px; }
+  .skill-card h3 {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .skill-card p { font-family: var(--body); font-size: 14px; color: var(--text); opacity: 0.75; }
+
+  /* ── CERTIFICATIONS ── */
+  .cert-list { display: flex; flex-direction: column; gap: 16px; }
+  .cert-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    transition: border-color 0.2s;
+  }
+  .cert-item:hover { border-color: var(--green-dim); }
+  .cert-badge {
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    border: 1px solid var(--green-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: var(--green);
+  }
+  .cert-info h4 {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .cert-info span { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; }
+  .cert-status {
+    margin-left: auto;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid var(--green-faint);
+    padding: 4px 10px;
+  }
+
+  /* ── PROJECTS ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .project-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 28px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .project-card:hover { border-color: var(--green-dim); }
+  .project-num {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-size: 11px;
+    color: var(--border);
+    letter-spacing: 0.1em;
+  }
+  .project-card h3 {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .project-card p { font-family: var(--body); font-size: 14px; color: var(--text); opacity: 0.75; line-height: 1.7; margin-bottom: 16px; }
+  .threat-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .threat-level.high { color: var(--red); }
+  .threat-level.med  { color: var(--amber); }
+  .threat-level.low  { color: var(--green); }
+
+  /* ── CONTACT ── */
+  .contact-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .contact-info p { font-family: var(--body); color: var(--text); opacity: 0.8; margin-bottom: 28px; line-height: 1.8; font-size: 15px; }
+  .contact-links { display: flex; flex-direction: column; gap: 12px; }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--body);
+    font-size: 14px;
+    opacity: 0.75;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .contact-link:hover { opacity: 1; color: var(--green); }
+  .contact-link .icon { color: var(--green); width: 20px; }
+
+  .contact-form { display: flex; flex-direction: column; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .form-input, .form-textarea {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--green-dim); }
+  .form-textarea { min-height: 100px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--green); }
+
+  @media (max-width: 700px) {
+    nav { padding: 14px 20px; }
+    nav ul { gap: 18px; }
+    #hero { padding: 100px 20px 40px; }
+    section { padding: 60px 20px; }
+    .about-grid, .contact-wrap { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 10px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>~/</span>portfolio<span>.sh</span></div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#certs">Certs</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="max-width:100%;padding-left:0;padding-right:0;">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content" style="padding: 0 40px;">
+    <div class="prompt-line"><span class="path">root@kali:~$</span> whoami</div>
+    <h1>Anastacia <span class="accent">Ndanu Muli</span><span class="cursor"></span></h1>
+    <div class="tagline">Cybersecurity Specialist <span class="sep">//</span> IT Technician</div>
+    <p class="hero-desc">
+      Defending networks, hardening systems, and solving the problems that keep IT teams up at night.
+      Specializing in threat detection, penetration testing, and infrastructure reliability.
+    </p>
+    <div class="cta-row">
+      <a href="#projects" class="btn filled">View Projects</a>
+      <a href="#contact" class="btn">Get In Touch</a>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-item"><div class="dot"></div><span class="status-label">Available for hire</span></div>
+      <div class="status-item"><div class="dot"></div><span class="status-label">Open to remote</span></div>
+      <div class="status-item"><div class="dot"></div><span class="status-label">Nairobi, KE</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-tag">// 01</span>
+    <div class="section-line"></div>
+  </div>
+  <h2><span class="acc">About</span> Me</h2>
+  <br/>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>
+        I'm a cybersecurity specialist and IT technician with hands-on experience
+        securing enterprise networks, responding to incidents, and maintaining
+        critical IT infrastructure. My work sits at the intersection of offense and
+        defense — understanding how attackers think to build better defenses.
+      </p>
+      <p>
+        From configuring firewalls and VPNs to running vulnerability assessments
+        and setting up monitoring pipelines, I take a methodical, thorough
+        approach to every challenge.
+      </p>
+      <p>
+        When I'm not hunting threats, I'm automating repetitive IT tasks, mentoring
+        junior technicians, or studying for my next certification.
+      </p>
+    </div>
+    <div class="terminal-box">
+      <div class="terminal-bar">
+        <div class="tb-dot r"></div>
+        <div class="tb-dot y"></div>
+        <div class="tb-dot g"></div>
+        <span class="tb-title">system_info.sh</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-cmd">$ cat profile.json</span></div>
+        <div class="t-line t-out">{</div>
+        <div class="t-line t-out">&nbsp;&nbsp;<span class="t-key">"name"</span>: <span class="t-val">"Anastacia Ndanu Muli"</span>,</div>
+        <div class="t-line t-out">&nbsp;&nbsp;<span class="t-key">"role"</span>: <span class="t-val">"CyberSec + IT"</span>,</div>
+        <div class="t-line t-out">&nbsp;&nbsp;<span class="t-key">"location"</span>: <span class="t-val">"Nairobi, KE"</span>,</div>
+        <div class="t-line t-out">&nbsp;&nbsp;<span class="t-key">"exp_years"</span>: <span class="t-val">5</span>,</div>
+        <div class="t-line t-out">&nbsp;&nbsp;<span class="t-key">"clearance"</span>: <span class="t-val">"available"</span>,</div>
+        <div class="t-line t-out">&nbsp;&nbsp;<span class="t-key">"languages"</span>: [</div>
+        <div class="t-line t-out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"Python"</span>, <span class="t-val">"Bash"</span>, <span class="t-val">"PowerShell"</span></div>
+        <div class="t-line t-out">&nbsp;&nbsp;]</div>
+        <div class="t-line t-out">}</div>
+        <div class="t-line" style="margin-top:10px"><span class="t-cmd">$ _<span class="cursor" style="width:8px;height:0.9em"></span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header">
+    <span class="section-tag">// 02</span>
+    <div class="section-line"></div>
+  </div>
+  <h2><span class="acc">Skills</span> & Tools</h2>
+  <br/>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-icon">🔍</div>
+      <h3>Penetration Testing</h3>
+      <p>Simulating real-world attacks to expose vulnerabilities before adversaries do.</p>
+      <div class="tag-list">
+        <span class="tag">Kali Linux</span>
+        <span class="tag">Metasploit</span>
+        <span class="tag">Burp Suite</span>
+        <span class="tag">Nmap</span>
+        <span class="tag">Wireshark</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🛡️</div>
+      <h3>Network Security</h3>
+      <p>Designing and hardening networks — firewalls, IDS/IPS, VPNs, and zero-trust architecture.</p>
+      <div class="tag-list">
+        <span class="tag">pfSense</span>
+        <span class="tag">Snort</span>
+        <span class="tag">Cisco</span>
+        <span class="tag">OpenVPN</span>
+        <span class="tag">Zeek</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🚨</div>
+      <h3>Incident Response</h3>
+      <p>Rapid triage, containment, and forensic analysis when things go wrong.</p>
+      <div class="tag-list">
+        <span class="tag">Splunk</span>
+        <span class="tag">Elastic SIEM</span>
+        <span class="tag">Volatility</span>
+        <span class="tag">Autopsy</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🖥️</div>
+      <h3>IT Support & Infrastructure</h3>
+      <p>End-to-end IT management — hardware, OS, Active Directory, and helpdesk escalations.</p>
+      <div class="tag-list">
+        <span class="tag">Windows Server</span>
+        <span class="tag">Linux</span>
+        <span class="tag">Active Directory</span>
+        <span class="tag">VMware</span>
+        <span class="tag">ITIL</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">⚙️</div>
+      <h3>Scripting & Automation</h3>
+      <p>Automating security tasks, log parsing, and deployment pipelines.</p>
+      <div class="tag-list">
+        <span class="tag">Python</span>
+        <span class="tag">Bash</span>
+        <span class="tag">PowerShell</span>
+        <span class="tag">Ansible</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">☁️</div>
+      <h3>Cloud Security</h3>
+      <p>Securing cloud workloads and implementing IAM, logging, and compliance controls.</p>
+      <div class="tag-list">
+        <span class="tag">AWS</span>
+        <span class="tag">Azure</span>
+        <span class="tag">IAM</span>
+        <span class="tag">CloudTrail</span>
+        <span class="tag">GuardDuty</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certs">
+  <div class="section-header">
+    <span class="section-tag">// 03</span>
+    <div class="section-line"></div>
+  </div>
+  <h2><span class="acc">Certifications</span></h2>
+  <br/>
+  <div class="cert-list">
+    <div class="cert-item">
+      <div class="cert-badge">🖧</div>
+      <div class="cert-info">
+        <h4>Cisco CCNA</h4>
+        <span>Cisco · Networking & Routing</span>
+      </div>
+      <div class="cert-status">Certified</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-badge">🛡️</div>
+      <div class="cert-info">
+        <h4>Cybersecurity Management</h4>
+        <span>Security Leadership & Risk Management</span>
+      </div>
+      <div class="cert-status">Certified</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-badge">🔐</div>
+      <div class="cert-info">
+        <h4>Cybersecurity Essentials</h4>
+        <span>Core Security Principles & Practices</span>
+      </div>
+      <div class="cert-status">Certified</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-badge">🌐</div>
+      <div class="cert-info">
+        <h4>Web Design</h4>
+        <span>Frontend Development & UI Fundamentals</span>
+      </div>
+      <div class="cert-status">Certified</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-badge">💀</div>
+      <div class="cert-info">
+        <h4>Ethical Hacking</h4>
+        <span>Penetration Testing & Offensive Security</span>
+      </div>
+      <div class="cert-status">Certified</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <span class="section-tag">// 04</span>
+    <div class="section-line"></div>
+  </div>
+  <h2><span class="acc">Projects</span></h2>
+  <br/>
+  <div class="projects-grid">
+    <div class="project-card">
+      <span class="project-num">01</span>
+      <h3>Home Lab Pentest Environment</h3>
+      <p>Built an isolated virtual lab with vulnerable VMs (Metasploitable, DVWA) to practice real attack chains — from recon to post-exploitation — in a safe, documented environment.</p>
+      <div class="tag-list" style="margin-bottom:14px">
+        <span class="tag">Kali</span><span class="tag">VirtualBox</span><span class="tag">Metasploit</span>
+      </div>
+      <div class="threat-level high">⬤ High complexity</div>
+    </div>
+    <div class="project-card">
+      <span class="project-num">02</span>
+      <h3>SIEM Alerting Pipeline</h3>
+      <p>Deployed Elastic Stack to aggregate logs from 30+ endpoints, wrote custom detection rules for brute-force and lateral movement, and built a Kibana dashboard for SOC visibility.</p>
+      <div class="tag-list" style="margin-bottom:14px">
+        <span class="tag">Elastic</span><span class="tag">Logstash</span><span class="tag">Kibana</span>
+      </div>
+      <div class="threat-level med">⬤ Medium complexity</div>
+    </div>
+    <div class="project-card">
+      <span class="project-num">03</span>
+      <h3>Network Hardening Audit</h3>
+      <p>Conducted a full security audit for a local SMB: identified open ports, misconfigured ACLs, and weak credentials. Delivered a remediation report with prioritized action items.</p>
+      <div class="tag-list" style="margin-bottom:14px">
+        <span class="tag">Nmap</span><span class="tag">Nessus</span><span class="tag">Wireshark</span>
+      </div>
+      <div class="threat-level med">⬤ Medium complexity</div>
+    </div>
+    <div class="project-card">
+      <span class="project-num">04</span>
+      <h3>Automated Patch Management</h3>
+      <p>Wrote a PowerShell + Ansible playbook to automate monthly patching across 50+ Windows and Linux machines, cutting manual update time from 8 hours to under 30 minutes.</p>
+      <div class="tag-list" style="margin-bottom:14px">
+        <span class="tag">Ansible</span><span class="tag">PowerShell</span><span class="tag">Bash</span>
+      </div>
+      <div class="threat-level low">⬤ Automation win</div>
+    </div>
+    <div class="project-card">
+      <span class="project-num">05</span>
+      <h3>Phishing Simulation Campaign</h3>
+      <p>Ran a controlled phishing simulation for a 200-person org using GoPhish, followed by targeted security awareness training. Click-through rate dropped 64% after training.</p>
+      <div class="tag-list" style="margin-bottom:14px">
+        <span class="tag">GoPhish</span><span class="tag">Social Engineering</span><span class="tag">Training</span>
+      </div>
+      <div class="threat-level high">⬤ High impact</div>
+    </div>
+    <div class="project-card">
+      <span class="project-num">06</span>
+      <h3>Active Directory Hardening</h3>
+      <p>Audited an AD environment for Kerberoasting and Pass-the-Hash vulnerabilities, implemented tiered admin accounts, LAPS, and fine-grained password policies.</p>
+      <div class="tag-list" style="margin-bottom:14px">
+        <span class="tag">AD</span><span class="tag">BloodHound</span><span class="tag">LAPS</span>
+      </div>
+      <div class="threat-level high">⬤ High complexity</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header">
+    <span class="section-tag">// 05</span>
+    <div class="section-line"></div>
+  </div>
+  <h2><span class="acc">Contact</span></h2>
+  <br/>
+  <div class="contact-wrap">
+    <div class="contact-info">
+      <p>Looking to collaborate, hire, or just talk security? My inbox is open. Response time is usually under 24 hours.</p>
+      <div class="contact-links">
+        <a class="contact-link" href="mailto:ndanuhmuuo@gmail.com">
+          <span class="icon">✉</span> ndanuhmuuo@gmail.com
+        </a>
+        <a class="contact-link" href="tel:01114729838">
+          <span class="icon">📞</span> 0111 472 9838
+        </a>
+        <a class="contact-link" href="https://www.linkedin.com/in/anastacia-muli-74578724b" target="_blank">
+          <span class="icon">💼</span> linkedin.com/in/anastacia-muli-74578724b
+        </a>
+        <a class="contact-link" href="#">
+          <span class="icon">📄</span> Download Resume (PDF)
+        </a>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input class="form-input" type="text" placeholder="Your name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message</label>
+        <textarea class="form-textarea" placeholder="What's on your mind?"></textarea>
+      </div>
+      <button class="btn filled" style="align-self:flex-start">Send Message</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Anastacia Ndanu Muli // All rights reserved</span>
+  <span>Built with <span style="color:var(--green)">■</span> and too much caffeine</span>
+</footer>
+
+</body>
+</html>
